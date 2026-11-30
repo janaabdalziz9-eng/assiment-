@@ -43,7 +43,7 @@ kill <PID>             # terminate
 ```
 
 ## Author
-[Your Name]
+jana abdalziz
 
 ## License
 Released under the [MIT License](LICENSE).
