@@ -6,7 +6,7 @@ all: process_creation output_program simple_program
 process_creation: process_creation.c
 	$(CC) $(CFLAGS) process_creation.c -o process_creation
 
-# Exercise 5: two source files compiled and linked together
+
 output_program: file1.c file2.c
 	$(CC) $(CFLAGS) file1.c file2.c -o output_program
 
