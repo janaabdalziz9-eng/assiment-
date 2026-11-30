@@ -1,0 +1,81 @@
+CSE233 - Operating Systems - Lab 5 Answers
+==========================================
+
+EXERCISE 1: fork() (process_creation.c)
+---------------------------------------
+fork() creates a new process (the child) that is a copy of the calling process
+(the parent). It returns:
+  - 0 to the child process
+  - the child's PID (> 0) to the parent
+  - -1 if it fails
+The program stores the result in "pid" and uses if / else-if / else to print
+a message depending on who is running: "child", "parent", or "Fork failed!".
+getpid() returns the PID of the process that calls it. After fork both
+processes run the same code, so two lines are printed, each with a different
+PID. The order of the two lines is not guaranteed (decided by the scheduler).
+
+EXERCISE 2: Background processes
+--------------------------------
+"sleep 300 &" starts sleep (waits 300 seconds) in the background; the "&"
+returns the terminal to the user immediately. "jobs" lists the background
+jobs of the current shell with their job numbers and states.
+
+EXERCISE 3: Stopping processes
+------------------------------
+"ps aux | grep sleep" lists all processes and filters the lines containing
+"sleep", showing the PID (2nd column). "kill <PID>" sends SIGTERM, asking the
+process to terminate. Running ps aux | grep sleep again shows the process is
+gone (only the grep line itself remains).
+
+EXERCISE 4: Pausing and resuming
+--------------------------------
+"kill -STOP <PID>" sends SIGSTOP, which pauses the process (it cannot be
+caught or ignored). "kill -CONT <PID>" sends SIGCONT, which resumes it.
+While stopped, "jobs" shows the state as "Stopped".
+
+EXERCISE 5: Role of the linker (file1.c, file2.c)
+-------------------------------------------------
+file1.c defines hello(), which prints "Hello from file1!". file2.c only
+declares hello() and calls it from main(); it does not know where hello() is.
+"gcc file1.c file2.c -o output_program" compiles each file into an object
+file, then the linker connects the call to hello() in file2.o with its
+definition in file1.o, producing one executable. Output: Hello from file1!
+Observation task: if you change the message in file1.c and recompile, the
+output changes. If you remove hello() from file1.c (or compile only file2.c)
+the linker fails with "undefined reference to `hello'". This shows that
+compile errors and link errors are different things.
+
+EXERCISE 6: Role of the loader (simple_program.c)
+-------------------------------------------------
+The program prints "This is a simple program." using printf from the C
+library. "ldd simple_program" lists the shared libraries loaded at run time.
+Typical output on Linux (addresses/versions vary):
+  linux-vdso.so.1     (virtual library provided by the kernel)
+  libc.so.6           (the C standard library; contains printf)
+  /lib64/ld-linux-x86-64.so.2   (the dynamic loader/linker itself)
+The main shared library the program needs is libc.so.6.
+
+WHAT IS THE JOB OF THE LINKER?
+------------------------------
+The linker takes one or more object files (and libraries) produced by the
+compiler and combines them into a single executable file. Its jobs:
+  1. Symbol resolution: match each function/variable used in one file with its
+     definition in another file or library (e.g. hello(), printf()).
+  2. Relocation: assign final addresses to code and data sections and fix the
+     addresses referenced in the code.
+  3. Combine sections (code, data) from all object files into one file.
+  4. Report errors such as "undefined reference" or duplicate definitions.
+Static linking copies library code into the executable; dynamic linking only
+records which shared libraries are needed.
+
+WHAT IS THE JOB OF THE LOADER?
+------------------------------
+The loader is the part of the operating system that prepares an executable to
+run when you start it (e.g. ./simple_program). Its jobs:
+  1. Read the executable file and copy its code and data into memory.
+  2. Set up the process address space (stack, heap, data, code).
+  3. Load the required shared libraries (e.g. libc.so.6) and resolve their
+     symbols (done by ld-linux, the dynamic loader).
+  4. Set the program counter to the entry point and start execution.
+In the lab diagram: Source Code -> Translator -> Object Code -> Linker ->
+Executable file -> Loader -> Memory.
