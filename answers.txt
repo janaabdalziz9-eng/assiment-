@@ -22,6 +22,4 @@ Linker: it joins the object files and libraries into one executable file
 and connects each function call to its definition
 
 Loader: it loads the executable file into memory and starts the program
-  4. Set the program counter to the entry point and start execution.
-In the lab diagram: Source Code -> Translator -> Object Code -> Linker ->
-Executable file -> Loader -> Memory.
+ 
